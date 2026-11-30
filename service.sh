@@ -28,7 +28,7 @@ monitor_zygote(){
         for zp in $zygote_pids; do
 
             # if our bind isn’t present, re-apply it
-            if ! has_mount "$pid"; then
+            if ! has_mount "$zp"; then
 
                 # Get active children
                 children=$(echo "$zp" | xargs -n1 ps -o pid -P  | grep -v PID)
@@ -76,10 +76,16 @@ main(){
         log "Grabbing apex certs"
         cp $APEX_CERT_DIR/* $MODDIR$SYS_CERT_DIR
         mount -t tmpfs tmpfs $SYS_CERT_DIR
+
+        # Relabel the mountpoint: a fresh tmpfs is u:object_r:tmpfs:s0
+        chown root:root $SYS_CERT_DIR
+        chmod 755 $SYS_CERT_DIR
+        chcon u:object_r:system_security_cacerts_file:s0 $SYS_CERT_DIR
+
         cp $MODDIR$SYS_CERT_DIR/* $SYS_CERT_DIR/
 
         # Fix permissions
- 	    chown root:root $SYS_CERT_DIR/*
+        chown root:root $SYS_CERT_DIR/*
         chmod 644 $SYS_CERT_DIR/*
         chcon u:object_r:system_security_cacerts_file:s0 $SYS_CERT_DIR/*
 
